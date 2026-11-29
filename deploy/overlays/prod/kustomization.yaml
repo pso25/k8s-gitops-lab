@@ -7,4 +7,4 @@ replicas:
 images:
 - name: hello
   newName: ghcr.io/pso25/hello-app
-  newTag: 38490d5755251a5f8fefa012a91538f273e7a428
+  newTag: 2776e051dd69c9ae9c215ebe3c036faec885139b
