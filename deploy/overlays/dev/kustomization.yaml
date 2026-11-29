@@ -3,7 +3,7 @@ resources:
 - ../../base
 images:
 - name: hello
-  newName: ghcr.io/ps0/hello-app
+  newName: ghcr.io/pso25/hello-app
   newTag: replace-me
 patches:
 - target:
