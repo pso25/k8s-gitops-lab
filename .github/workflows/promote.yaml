@@ -1,0 +1,44 @@
+name: promote
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  promote-dev-to-prod:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Read dev and prod tags
+      id: tags
+      run: |
+        DEV_TAG=$(grep 'newTag:' deploy/overlays/dev/kustomization.yaml | awk '{print $2}')
+        PROD_TAG=$(grep 'newTag:' deploy/overlays/prod/kustomization.yaml | awk '{print $2}')
+        echo "dev=$DEV_TAG" >> "$GITHUB_OUTPUT"
+        echo "prod=$PROD_TAG" >> "$GITHUB_OUTPUT"
+        echo "dev runs:  $DEV_TAG"
+        echo "prod runs: $PROD_TAG"
+
+    - name: Nothing to promote
+      if: steps.tags.outputs.dev == steps.tags.outputs.prod
+      run: echo "Prod already runs the same image as dev. Nothing to do."
+
+    - name: Open promotion pull request
+      if: steps.tags.outputs.dev != steps.tags.outputs.prod
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEV_TAG: ${{ steps.tags.outputs.dev }}
+        PROD_TAG: ${{ steps.tags.outputs.prod }}
+      run: |
+        BRANCH="promote/prod-${DEV_TAG:0:7}"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$BRANCH"
+        sed -i "s|newTag:.*|newTag: ${DEV_TAG}|" deploy/overlays/prod/kustomization.yaml
+        git commit -am "Promote hello-app ${DEV_TAG:0:7} to prod"
+        git push -u origin "$BRANCH"
+        printf 'Promotes the image currently running in dev to prod.\n\n- prod now: `%s`\n- prod after merge: `%s`\n\nMerge this PR to deploy. Argo CD will sync hello-prod.\n' "$PROD_TAG" "$DEV_TAG" > body.md
+        gh pr create --base main --head "$BRANCH" \
+          --title "Promote hello-app ${DEV_TAG:0:7} to prod" \
+          --body-file body.md
