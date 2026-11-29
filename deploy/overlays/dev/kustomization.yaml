@@ -1,0 +1,15 @@
+namespace: hello-dev
+resources:
+- ../../base
+images:
+- name: hello
+  newName: ghcr.io/ps0/hello-app
+  newTag: replace-me
+patches:
+- target:
+    kind: HTTPRoute
+    name: hello
+  patch: |-
+    - op: replace
+      path: /spec/hostnames/0
+      value: hello-dev.lab.local

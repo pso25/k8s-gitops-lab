@@ -1,0 +1,10 @@
+namespace: hello-prod
+resources:
+- ../../base
+replicas:
+- name: hello
+  count: 2
+images:
+- name: hello
+  newName: ghcr.io/ps0/hello-app
+  newTag: replace-me
