@@ -4,7 +4,7 @@ resources:
 images:
 - name: hello
   newName: ghcr.io/pso25/hello-app
-  newTag: 2776e051dd69c9ae9c215ebe3c036faec885139b
+  newTag: b99b56c5aa3f0bee465224a5f77b0aa94ddb3549
 patches:
 - target:
     kind: HTTPRoute
